@@ -1,6 +1,6 @@
 # Gestionale Multi-Categoria
 
-Gestionale SaaS multi-tenant che si **configura da solo in base al settore** scelto al primo accesso (21 settori), e poi **si adatta a come lo usi davvero**. La configurazione è **tua e portabile**: la esporti, la modifichi, la reimporti o la condividi.
+Gestionale SaaS multi-tenant che si **configura da solo in base al settore** scelto al primo accesso (46 settori), e poi **si adatta a come lo usi davvero**. La configurazione è **tua e portabile**: la esporti, la modifichi, la reimporti o la condividi.
 
 - 🌐 **Sito online:** https://carl-opensource.github.io/gestionale-multi-categoria/
 - 📦 **Repository:** https://github.com/carl-opensource/gestionale-multi-categoria
@@ -10,13 +10,13 @@ Gestionale SaaS multi-tenant che si **configura da solo in base al settore** sce
 
 ### Account amministratore demo
 
-Per vedere l'anteprima di tutti i settori senza fare 21 onboarding:
+Per vedere l'anteprima di tutti i settori senza fare 46 onboarding:
 
 | Email | Password |
 |---|---|
 | `admin@gestionale.demo` | `admin1234` |
 
-Dalla pagina **Accedi** (o dal pulsante «Apri la demo completa» nella home) l'account viene creato nel browser al primo accesso, con **21 aziende di esempio, una per settore**, già popolate con dati demo. La pagina **Tutte le aziende** (`/app/aziende`) le elenca e apre quella scelta; il selettore in alto permette di passare da una all'altra. Codice: `src/core/demo/admin.ts`.
+Dalla pagina **Accedi** (o dal pulsante «Apri la demo completa» nella home) l'account viene creato nel browser al primo accesso, con **46 aziende di esempio, una per settore**, già popolate con dati demo. La pagina **Tutte le aziende** (`/app/aziende`) le elenca e apre quella scelta; il selettore in alto permette di passare da una all'altra. Codice: `src/core/demo/admin.ts`.
 
 ## Indice
 
@@ -34,7 +34,7 @@ Dalla pagina **Accedi** (o dal pulsante «Apri la demo completa» nella home) l'
 
 ## Cosa fa
 
-**Onboarding in 5 passaggi + redirect:** registrazione (o account demo) → scelta del settore tra 21 card filtrabili → anteprima della configurazione generata (menu, dashboard, documenti, automazioni) → personalizzazione (logo, colore brand, dati fiscali, dati demo sì/no) → creazione del tenant con seed → dashboard già configurata.
+**Onboarding in 5 passaggi + redirect:** registrazione (o account demo) → scelta del settore tra 46 card filtrabili → anteprima della configurazione generata (menu, dashboard, documenti, automazioni) → personalizzazione (logo, colore brand, dati fiscali, dati demo sì/no) → creazione del tenant con seed → dashboard già configurata.
 
 **Funzioni trasversali (tutti i settori):**
 
@@ -97,6 +97,31 @@ Pagina **«La mia configurazione»**: feature flag dei moduli, ordine e nomi del
 | 🧹 Imprese di pulizie | `imprese-pulizie.ts` | Siti clienti, Interventi, Turni, Materiali | 8 | Preventivo servizio di pulizia, Fattura, Contratto di appalto servizi, Scheda intervento | 3 |
 | 🔌 Installatori / Manutentori | `installatori-manutentori.ts` | Impianti, Interventi, Contratti di assistenza, Assistenza | 8 | Preventivo installazione impianto, Rapporto di intervento, Contratto di manutenzione, Fattura | 4 |
 | 🎉 Eventi / Wedding planner | `eventi-wedding.ts` | Eventi, Fornitori, Budget, Scalette | 8 | Preventivo organizzazione evento, Contratto di servizio, Fattura, Ordine a fornitore | 3 |
+| ☕ Bar e caffetterie | `bar-caffetterie.ts` | Listino bar, Chiusure di cassa, Scorte, Ordini fornitori | 8 | Ricevuta consumazioni, Preventivo rinfresco / aperitivo, Fattura | 3 |
+| 🌾 Agriturismi | `agriturismi.ts` | Alloggi, Soggiorni, Esperienze in fattoria, Prodotti aziendali | 8 | Preventivo soggiorno, Ricevuta soggiorno, Fattura | 3 |
+| 🏖️ Stabilimenti balneari | `stabilimenti-balneari.ts` | Postazioni, Abbonamenti stagionali, Prenotazioni giornaliere, Noleggi attrezzature | 8 | Ricevuta giornaliera, Contratto abbonamento stagionale, Fattura | 3 |
+| 🍽️ Catering e banqueting | `catering.ts` | Eventi catering, Proposte di menu, Personale di servizio, Attrezzature | 8 | Preventivo evento, Contratto di servizio catering, Fattura | 3 |
+| ✈️ Agenzie di viaggio | `agenzie-viaggi.ts` | Pacchetti viaggio, Pratiche di viaggio, Partenze di gruppo, Fornitori turistici | 8 | Preventivo di viaggio, Contratto di viaggio, Fattura diritti di agenzia | 3 |
+| 🦷 Studi dentistici | `dentisti.ts` | Listino trattamenti, Piani di cura, Cartelle cliniche, Materiali | 8 | Preventivo piano di cura, Fattura sanitaria, Scheda igiene domiciliare | 3 |
+| 🦵 Fisioterapia e riabilitazione | `fisioterapisti.ts` | Prestazioni, Cicli di terapia, Valutazioni, Pacchetti sedute | 8 | Fattura sanitaria, Preventivo ciclo di terapia, Ricevuta pacchetto sedute | 3 |
+| 🧠 Psicologi e psicoterapeuti | `psicologi.ts` | Percorsi, Diario sedute, Test e questionari, Consensi e privacy | 8 | Fattura prestazione sanitaria, Preventivo percorso, Consenso informato e privacy | 3 |
+| 🧖 SPA e centri benessere | `spa-benessere.ts` | Menu trattamenti, Cabine e aree, Abbonamenti, Buoni regalo | 8 | Ricevuta trattamenti, Fattura, Preventivo gruppi e aziende | 3 |
+| 👓 Ottici | `ottici.ts` | Montature e lenti, Esami della vista, Ordini occhiali, Riparazioni | 8 | Preventivo occhiali da vista, Ricevuta vendita, Fattura | 3 |
+| 💐 Fioristi | `fioristi.ts` | Ordini e consegne, Composizioni, Fiori e piante, Ricorrenze | 8 | Ricevuta vendita fiori, Fattura, Preventivo allestimento evento | 3 |
+| 🛒 Negozi online | `ecommerce.ts` | Ordini, Catalogo, Resi, Codici sconto | 8 | Fattura, Ricevuta ordine, Documento di trasporto | 3 |
+| 🍷 Enoteche e vinerie | `enoteche.ts` | Cantina, Degustazioni, Mescita, Ordini ai produttori | 8 | Ricevuta mescita, Fattura vendita bottiglie, Preventivo degustazione privata | 3 |
+| 🧾 Commercialisti e CAF | `commercialisti.ts` | Scadenze fiscali, Pratiche CAF, Incarichi, Documenti ricevuti | 8 | Parcella / fattura professionale, Lettera di incarico, Ricevuta pratica CAF, Preventivo servizi | 3 |
+| 📐 Architetti e ingegneri | `architetti.ts` | Progetti, Pratiche edilizie, Sopralluoghi, Ore lavorate | 8 | Preventivo di incarico, Disciplinare d'incarico, Parcella / acconto | 3 |
+| 💻 Software house e consulenza IT | `consulenza-it.ts` | Progetti, Ticket di supporto, Ore lavorate, Canoni e abbonamenti | 8 | Preventivo sviluppo software, Fattura, Contratto di assistenza | 3 |
+| 🚗 Autoscuole | `autoscuole.ts` | Pratiche patente, Guide, Esami, Veicoli scuola | 8 | Contratto di iscrizione, Ricevuta guide, Fattura | 3 |
+| 👶 Asili nido e ludoteche | `asili-nido.ts` | Bambini, Rette, Diario giornaliero, Feste ed eventi | 8 | Ricevuta retta mensile, Contratto di iscrizione, Preventivo festa di compleanno | 3 |
+| 🌿 Giardinieri e manutenzione del verde | `giardinieri.ts` | Giardini, Lavori, Contratti di manutenzione, Materiali e piante | 8 | Preventivo lavori, Contratto di manutenzione annuale, Fattura | 3 |
+| 🪚 Falegnamerie | `falegnamerie.ts` | Commesse, Rilievi misure, Lavorazioni, Legname e materiali | 8 | Preventivo su misura, DDT di consegna, Fattura | 3 |
+| 🧵 Sartorie e riparazioni | `sartorie.ts` | Lavori su capi, Prove abito, Misure clienti, Tessuti e merceria | 8 | Ricevuta riparazione, Preventivo capo su misura, Fattura | 3 |
+| 🚐 Noleggio auto e attrezzature | `noleggio.ts` | Parco mezzi, Contratti di noleggio, Manutenzioni, Danni segnalati | 8 | Contratto di noleggio, Preventivo noleggio, Fattura | 3 |
+| 📦 Traslochi e depositi | `traslochi.ts` | Traslochi, Sopralluoghi, Box in deposito, Imballaggi | 8 | Preventivo trasloco, Contratto di deposito, Fattura | 3 |
+| 🍷 Cantine vinicole | `cantine-vinicole.ts` | Vini in cantina, Vasche e botti, Ordini clienti, Visite e degustazioni | 8 | Fattura vendita vino, Documento di trasporto, Preventivo degustazione per gruppi | 3 |
+| 🖋️ Studi di tatuaggi e piercing | `tatuatori.ts` | Progetti tatuaggio, Consensi informati, Materiali e inchiostri, Gioielli piercing | 8 | Ricevuta seduta, Preventivo tatuaggio, Scheda consenso e cura | 3 |
 
 Ogni settore definisce entità, campi, moduli e menu, widget, modelli di documento, automazioni e dati demo realistici (date sempre relative a oggi).
 
@@ -121,7 +146,7 @@ Pattern principali (dettagli in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)):
 src/
   app/                      route Next.js (landing, login, onboarding, /app/[module])
   config/
-    sectors/                21 SectorConfig, una per file + index.ts (registry settori)
+    sectors/                46 SectorConfig, una per file + index.ts (registry settori)
     seed-helpers.ts         date relative per i dati demo
   core/
     types.ts                tipi dichiarativi (SectorConfig, EntityDef, WidgetDef, AutomationDef…)
@@ -244,7 +269,7 @@ Si può rilanciare a mano da Actions → «Deploy su GitHub Pages» → *Run wor
 | frontend-design | usata per la direzione visiva (palette carta/inchiostro, giallo evidenziatore riservato ai suggerimenti adattivi, Bricolage Grotesque + Instrument Sans) |
 | ui-styling / shadcn | componenti shadcn/ui scritti nel progetto (`src/components/ui`) |
 | pdf / xlsx | export realizzati nel codice con jsPDF e SheetJS (la generazione avviene nel browser dell'utente) |
-| webapp-testing | sostituita dal server MCP Playwright: onboarding, dashboard dei 3 settori, adattamenti e configurazione verificati a mano; smoke test automatico su tutte le 276 pagine dei 21 settori senza errori |
+| webapp-testing | sostituita dal server MCP Playwright: onboarding, dashboard dei 3 settori, adattamenti e configurazione verificati a mano; smoke test automatico su tutte le 276 pagine dei 21 settori originali (e 250 pagine dei 25 settori aggiunti dopo) senza errori |
 | GitHub CLI / create-github-repo, Web Deploy GitHub Pages | non presenti come skill: usati direttamente `git`, `gh` e il workflow YAML |
 
 **Limiti noti della demo**

@@ -26,6 +26,31 @@ import farmacie from './farmacie';
 import impresePulizie from './imprese-pulizie';
 import installatoriManutentori from './installatori-manutentori';
 import eventiWedding from './eventi-wedding';
+import barCaffetterie from './bar-caffetterie';
+import agriturismi from './agriturismi';
+import stabilimentiBalneari from './stabilimenti-balneari';
+import catering from './catering';
+import agenzieViaggi from './agenzie-viaggi';
+import dentisti from './dentisti';
+import fisioterapisti from './fisioterapisti';
+import psicologi from './psicologi';
+import spaBenessere from './spa-benessere';
+import ottici from './ottici';
+import fioristi from './fioristi';
+import ecommerce from './ecommerce';
+import enoteche from './enoteche';
+import commercialisti from './commercialisti';
+import architetti from './architetti';
+import consulenzaIt from './consulenza-it';
+import autoscuole from './autoscuole';
+import asiliNido from './asili-nido';
+import giardinieri from './giardinieri';
+import falegnamerie from './falegnamerie';
+import sartorie from './sartorie';
+import noleggio from './noleggio';
+import traslochi from './traslochi';
+import cantineVinicole from './cantine-vinicole';
+import tatuatori from './tatuatori';
 
 export const SECTORS: SectorConfig[] = [
   ristorazione,
@@ -49,6 +74,31 @@ export const SECTORS: SectorConfig[] = [
   impresePulizie,
   installatoriManutentori,
   eventiWedding,
+  barCaffetterie,
+  agriturismi,
+  stabilimentiBalneari,
+  catering,
+  agenzieViaggi,
+  dentisti,
+  fisioterapisti,
+  psicologi,
+  spaBenessere,
+  ottici,
+  fioristi,
+  ecommerce,
+  enoteche,
+  commercialisti,
+  architetti,
+  consulenzaIt,
+  autoscuole,
+  asiliNido,
+  giardinieri,
+  falegnamerie,
+  sartorie,
+  noleggio,
+  traslochi,
+  cantineVinicole,
+  tatuatori,
 ];
 
 const BY_ID = new Map(SECTORS.map((s) => [s.id, s]));

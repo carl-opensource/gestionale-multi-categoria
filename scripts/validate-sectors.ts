@@ -7,12 +7,25 @@
 import { SECTORS } from '../src/config/sectors';
 import { resolveConfig } from '../src/core/config/resolve';
 import { RESERVED_IDS } from '../src/core/config/core-entities';
-import type { EntityDef } from '../src/core/types';
+import type { EntityDef, SectorConfig } from '../src/core/types';
+
+// `npm run validate -- <id> <id>` valida solo i file indicati (anche se non ancora registrati)
+const ONLY = process.argv.slice(2);
+const LIST: SectorConfig[] = ONLY.length
+  ? ONLY.map((id) => require(`../src/config/sectors/${id}`).default as SectorConfig)
+  : SECTORS;
+if (!ONLY.length) {
+  const seen = new Set<string>();
+  for (const s of SECTORS) {
+    if (seen.has(s.id)) console.error(`✗ settore duplicato: ${s.id}`), process.exit(1);
+    seen.add(s.id);
+  }
+}
 
 const errors: string[] = [];
 const err = (s: string, m: string) => errors.push(`[${s}] ${m}`);
 
-for (const sector of SECTORS) {
+for (const sector of LIST) {
   const cfg = resolveConfig(sector, {});
   const ents = cfg.entities;
   const hasField = (e: string, f: string) => !!ents[e]?.fields.some((x) => x.key === f);
@@ -77,4 +90,4 @@ if (errors.length) {
   console.error(`✗ ${errors.length} problemi nelle SectorConfig:\n` + errors.join('\n'));
   process.exit(1);
 }
-console.log(`✓ ${SECTORS.length} settori validi`);
+console.log(`✓ ${LIST.length} settori validi`);

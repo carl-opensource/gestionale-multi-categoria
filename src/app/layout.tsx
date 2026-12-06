@@ -9,7 +9,7 @@ const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-sans', disp
 export const metadata: Metadata = {
   title: 'Gestionale Multi-Categoria — il gestionale che si configura sul tuo mestiere',
   description:
-    'Scegli il tuo settore tra 21 e il gestionale si configura da solo: moduli, campi, dashboard, documenti e automazioni. Poi si adatta a come lavori davvero.',
+    'Scegli il tuo settore tra oltre 40 e il gestionale si configura da solo: moduli, campi, dashboard, documenti e automazioni. Poi si adatta a come lavori davvero.',
 };
 
 export const viewport: Viewport = { themeColor: '#0F6B5C' };

@@ -1,6 +1,6 @@
 /**
  * Account amministratore della demo pubblica.
- * Al primo accesso crea, in questo browser, un'azienda per ciascuno dei 21 settori
+ * Al primo accesso crea, in questo browser, un'azienda per ciascuno dei settori
  * con i dati demo, così da poter vedere l'anteprima di ogni configurazione.
  * Credenziali pubbliche, valide solo per la demo (nessun server).
  */
@@ -38,6 +38,31 @@ const DEMO_COMPANY: Record<string, string> = {
   agricoltura: 'Azienda Agricola Il Poggio',
   fotografi: 'Luce Fotografia',
   'eventi-wedding': 'Sì Lo Voglio Eventi',
+  'bar-caffetterie': 'Caffè Centrale',
+  agriturismi: 'Agriturismo Il Castagno',
+  'stabilimenti-balneari': 'Bagno Aurora',
+  catering: 'Catering Gusto & Co',
+  'agenzie-viaggi': 'Viaggi Orizzonte',
+  dentisti: 'Studio Dentistico Sorriso',
+  fisioterapisti: 'FisioLab Riabilitazione',
+  psicologi: 'Studio Dott.ssa Marini',
+  'spa-benessere': 'Terme Serene SPA',
+  ottici: 'Ottica Visconti',
+  fioristi: 'Fiori di Campo',
+  ecommerce: 'Bottega Online',
+  enoteche: 'Enoteca Il Calice',
+  commercialisti: 'Studio Bassi Commercialisti',
+  architetti: 'Studio Architettura Linea',
+  'consulenza-it': 'Nexo Digital',
+  autoscuole: 'Autoscuola Primo Volante',
+  'asili-nido': 'Nido Girotondo',
+  giardinieri: 'Verde Sì Giardini',
+  falegnamerie: 'Falegnameria Conti',
+  sartorie: 'Sartoria Elena',
+  noleggio: 'Noleggio Facile',
+  traslochi: 'Traslochi Veloci',
+  'cantine-vinicole': 'Cantina Colle Rosso',
+  tatuatori: 'Inkwell Tattoo Studio',
 };
 
 export function isDemoAdminEmail(email: string) {

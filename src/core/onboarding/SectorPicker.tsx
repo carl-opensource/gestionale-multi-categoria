@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/states';
 import { cn } from '@/lib/utils';
 
-/** Griglia dei 21 settori, filtrabile per testo e famiglia. */
+/** Griglia dei settori, filtrabile per testo e famiglia. */
 export function SectorPicker({ value, onChange }: { value: string | null; onChange: (id: string) => void }) {
   const [q, setQ] = useState('');
   const [family, setFamily] = useState<SectorFamily | 'all'>('all');
@@ -38,7 +38,7 @@ export function SectorPicker({ value, onChange }: { value: string | null; onChan
                 family === f ? 'border-foreground bg-foreground text-background' : 'bg-card hover:bg-muted',
               )}
             >
-              {f === 'all' ? 'Tutti (21)' : SECTOR_FAMILIES[f]}
+              {f === 'all' ? `Tutti (${SECTORS.length})` : SECTOR_FAMILIES[f]}
             </button>
           ))}
         </div>

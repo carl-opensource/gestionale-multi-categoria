@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Check, Lock, Plus, Sparkles } from 'lucide-react';
 import { SECTORS } from '@/config/sectors';
-import { SECTOR_FAMILIES, type SectorConfig, type SectorFamily } from '@/core/types';
-import { resolveConfig } from '@/core/config/resolve';
+import type { SectorConfig } from '@/core/types';
 import { ONBOARDING_STEPS } from '@/core/onboarding/steps';
 import { BrandMark } from '@/components/brand';
 import { getIcon } from '@/lib/icons';
@@ -15,9 +14,16 @@ import { Bento } from '@/components/landing/Bento';
 import { sectorIcon } from '@/components/landing/sector-icons';
 import { useLandingMotion } from '@/components/landing/useLandingMotion';
 import { loginDemoAdmin } from '@/core/demo/admin';
+import { MorphShowcase } from '@/components/landing/MorphShowcase';
+import { SectorExplorer } from '@/components/landing/SectorExplorer';
+import { useSpotlight, useTilt } from '@/components/landing/usePointerFx';
 import '@/components/landing/landing.css';
 
 const REPO = 'https://github.com/carl-opensource/gestionale-multi-categoria';
+
+/** Settori mostrati nell'hero (in rotazione automatica finché l'utente non sceglie). */
+const FEATURED = ['ristorazione', 'parrucchieri', 'dentisti', 'artigiani-edilizia', 'bar-caffetterie', 'autofficine', 'hotel-bb', 'commercialisti', 'fioristi', 'palestre'];
+const HERO_SECTORS = FEATURED.map((id) => SECTORS.find((s) => s.id === id)).filter((s): s is SectorConfig => !!s);
 
 /** Conteggi reali, calcolati dalle configurazioni incluse. */
 const STATS = (() => {
@@ -77,12 +83,23 @@ function Words({ text, className }: { text: string; className?: string }) {
   );
 }
 
-function SectorChip({ s, checked, onSelect }: { s: SectorConfig; checked: boolean; onSelect: () => void }) {
+function SectorChip({
+  s,
+  checked,
+  playing,
+  onSelect,
+}: {
+  s: SectorConfig;
+  checked: boolean;
+  playing?: boolean;
+  onSelect: () => void;
+}) {
   const Icon = getIcon(sectorIcon(s.id));
   return (
     <button type="button" role="radio" aria-checked={checked} className="lp-chip" onClick={onSelect}>
       <Icon aria-hidden />
       {s.name}
+      {playing && <span key={s.id} className="lp-chip-timer" aria-hidden />}
     </button>
   );
 }
@@ -90,19 +107,29 @@ function SectorChip({ s, checked, onSelect }: { s: SectorConfig; checked: boolea
 export default function Home() {
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
-  const [heroSel, setHeroSel] = useState(SECTORS[0].id);
-  const [pickSel, setPickSel] = useState(SECTORS[0].id);
+  const [heroSel, setHeroSel] = useState(HERO_SECTORS[0].id);
+  const [autoplay, setAutoplay] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const heroSector = useMemo(() => SECTORS.find((s) => s.id === heroSel) ?? SECTORS[0], [heroSel]);
-  const pickSector = useMemo(() => SECTORS.find((s) => s.id === pickSel) ?? SECTORS[0], [pickSel]);
-  const pickCfg = useMemo(() => resolveConfig(pickSector, {}), [pickSector]);
-  const families = useMemo(() => {
-    const map = new Map<SectorFamily, SectorConfig[]>();
-    for (const s of SECTORS) map.set(s.family, [...(map.get(s.family) ?? []), s]);
-    return [...map.entries()];
-  }, []);
+  const mockRef = useRef<HTMLDivElement>(null);
 
   useLandingMotion(root);
+  useSpotlight(root);
+  useTilt(mockRef);
+
+  // Rotazione automatica dei settori nell'hero: si ferma al primo clic, se la scheda è nascosta
+  // o se l'utente preferisce meno movimento.
+  useEffect(() => {
+    if (!autoplay || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => {
+      if (document.hidden || window.scrollY > window.innerHeight) return;
+      setHeroSel((cur) => {
+        const i = HERO_SECTORS.findIndex((s) => s.id === cur);
+        return HERO_SECTORS[(i + 1) % HERO_SECTORS.length].id;
+      });
+    }, 3200);
+    return () => window.clearInterval(t);
+  }, [autoplay]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -127,8 +154,6 @@ export default function Home() {
     if (sectorId) sessionStorage.setItem('gmc:preselect', sectorId);
     router.push('/onboarding');
   }
-
-  const PickIcon = getIcon(sectorIcon(pickSector.id));
 
   return (
     <div ref={root} className="lp min-h-screen">
@@ -210,8 +235,8 @@ export default function Home() {
             </p>
 
             <div data-hero-fade className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <button type="button" className="lp-btn lp-btn-dark" onClick={() => start(heroSector.id)}>
-                Inizia come {heroSector.name}
+              <button type="button" className="lp-btn lp-btn-dark" onClick={() => start(autoplay ? undefined : heroSector.id)}>
+                {autoplay ? 'Crea la tua azienda' : `Inizia come ${heroSector.name}`}
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </button>
               <Link href="/login" className="lp-btn lp-btn-light">
@@ -231,14 +256,29 @@ export default function Home() {
                 aria-labelledby="hero-pick"
                 className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-3 sm:mx-auto sm:max-w-[980px] sm:flex-wrap sm:justify-center sm:overflow-visible"
               >
-                {SECTORS.map((s) => (
-                  <SectorChip key={s.id} s={s} checked={s.id === heroSel} onSelect={() => setHeroSel(s.id)} />
+                {HERO_SECTORS.map((s) => (
+                  <SectorChip
+                    key={s.id}
+                    s={s}
+                    checked={s.id === heroSel}
+                    playing={autoplay && s.id === heroSel}
+                    onSelect={() => {
+                      setAutoplay(false);
+                      setHeroSel(s.id);
+                    }}
+                  />
                 ))}
+                <a href="#settori" className="lp-chip lp-chip-more">
+                  +{SECTORS.length - HERO_SECTORS.length} settori
+                  <ArrowRight aria-hidden />
+                </a>
               </div>
             </div>
 
-            <div data-hero-mock className="mx-auto mb-[-90px] mt-8 max-w-[1080px] text-left sm:mb-[-120px]">
-              <HeroMock sector={heroSector} />
+            <div data-hero-mock className="lp-tilt-wrap mx-auto mb-[-90px] mt-8 max-w-[1080px] text-left sm:mb-[-120px]">
+              <div ref={mockRef} className="lp-tilt">
+                <HeroMock sector={heroSector} />
+              </div>
             </div>
           </div>
 
@@ -249,7 +289,7 @@ export default function Home() {
 
         {/* ───────── Marquee settori ───────── */}
         <section aria-label="Settori supportati" className="grid gap-4 py-14">
-          {[SECTORS.slice(0, 11), SECTORS.slice(11)].map((row, r) => (
+          {[0, 1, 2].map((r) => SECTORS.filter((_, i) => i % 3 === r)).map((row, r) => (
             <div key={r} className="lp-marquee" data-reverse={r === 1 ? '' : undefined} aria-hidden>
               <div className="lp-marquee-track">
                 {[...row, ...row].map((s, i) => {
@@ -280,6 +320,9 @@ export default function Home() {
           </div>
           <Bento />
         </section>
+
+        {/* ───────── Il gestionale cambia forma (sezione fissata allo scroll) ───────── */}
+        <MorphShowcase total={SECTORS.length} />
 
         {/* ───────── Scroll-fill ───────── */}
         <section className="mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:py-32">
@@ -430,70 +473,11 @@ export default function Home() {
               Trova il tuo settore. <span className="lp-dim">Parti da lì.</span>
             </h2>
             <p className="lp-lead max-w-[46ch] lg:justify-self-end">
-              Seleziona un settore per vedere cosa contiene. Con un clic parti con l&apos;onboarding già impostato.
+              Cerca il tuo mestiere tra {SECTORS.length} settori e guarda cosa contiene. Con un clic parti con l&apos;onboarding già impostato.
             </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
-            <div role="radiogroup" aria-label="Settori" className="grid gap-7">
-              {families.map(([fam, list]) => (
-                <div key={fam}>
-                  <p className="mb-3 text-[13px] font-medium text-[#52525b]">{SECTOR_FAMILIES[fam]}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {list.map((s) => (
-                      <SectorChip key={s.id} s={s} checked={s.id === pickSel} onSelect={() => setPickSel(s.id)} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <aside className="lp-sheen p-6 sm:p-7 lg:sticky lg:top-28" aria-live="polite">
-              <div key={pickSector.id} className="lp-swap">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0f6b5c] text-white shadow-[inset_0_-3px_0_rgb(0_0_0/.2),0_10px_24px_-10px_rgb(15_107_92/.7)]">
-                    <PickIcon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-[24px] font-semibold tracking-[-0.03em]">{pickSector.name}</h3>
-                    <p className="text-[13px] text-[#71717a]">{SECTOR_FAMILIES[pickSector.family]}</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-[15px] leading-relaxed text-[#3f3f46]">{pickSector.description}</p>
-
-                <p className="mb-2 mt-6 text-[13px] font-medium text-[#52525b]">Nel menu</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {pickCfg.menu.map((m) => {
-                    const I = getIcon(m.icon);
-                    return (
-                      <span key={m.id} className="lp-panel inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12.5px] text-[#3f3f46]">
-                        <I className="h-3.5 w-3.5 text-[#0f6b5c]" aria-hidden />
-                        {m.label}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                <dl className="mt-6 grid grid-cols-3 gap-2 text-center">
-                  {[
-                    [pickCfg.dashboard.length, 'indicatori'],
-                    [pickCfg.documents.length, 'documenti'],
-                    [pickCfg.automations.length, 'automazioni'],
-                  ].map(([n, l]) => (
-                    <div key={l as string} className="lp-panel flex flex-col-reverse px-2 py-3">
-                      <dt className="text-[12px] text-[#71717a]">{l}</dt>
-                      <dd className="font-display text-[26px] font-semibold tracking-[-0.04em] tabular-nums">{n}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <button type="button" className="lp-btn lp-btn-accent mt-7 w-full" onClick={() => start(pickSector.id)}>
-                  Inizia come {pickSector.name}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </button>
-              </div>
-            </aside>
-          </div>
+          <SectorExplorer onStart={start} />
         </section>
 
         {/* ───────── FAQ ───────── */}
@@ -507,7 +491,7 @@ export default function Home() {
               <div className="lp-sheen mt-8 max-w-sm p-5">
                 <p className="font-medium">Vuoi vedere tutti i settori?</p>
                 <p className="mt-1 text-[14px] text-[#52525b]">
-                  Entra con l&apos;account dimostrativo: trovi 21 aziende di esempio già pronte, una per settore.
+                  Entra con l&apos;account dimostrativo: trovi {SECTORS.length} aziende di esempio già pronte, una per settore.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button type="button" className="lp-btn lp-btn-dark lp-btn-sm" onClick={openDemo} disabled={demoLoading}>

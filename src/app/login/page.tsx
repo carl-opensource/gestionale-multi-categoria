@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { login, AuthError } from '@/core/auth/auth';
 import { DEMO_ADMIN, isDemoAdminEmail, loginDemoAdmin } from '@/core/demo/admin';
 import { LayoutGrid } from 'lucide-react';
+import { SECTORS } from '@/config/sectors';
 import { BrandLink } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,7 +88,7 @@ export default function LoginPage() {
               <LayoutGrid className="h-5 w-5 text-primary" aria-hidden /> Prova tutti i settori
             </CardTitle>
             <CardDescription>
-              Entra come amministratore: trovi 21 aziende di esempio già pronte, una per ogni settore, con dati demo.
+              Entra come amministratore: trovi {SECTORS.length} aziende di esempio già pronte, una per ogni settore, con dati demo.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">

@@ -819,14 +819,276 @@
   }
 }
 
+
+/* ───────── Riflesso che segue il puntatore ───────── */
+.lp-sheen {
+  background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgb(255 255 255 / 0.75), transparent 60%),
+    radial-gradient(62.56% 62.56% at 28.14% -10.42%, rgb(255 255 255 / 0.7), transparent), var(--surface);
+}
+.lp-sheen-dark {
+  background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgb(var(--accent-glow) / 0.28), transparent 60%),
+    radial-gradient(62.56% 62.56% at 28.14% -10.42%, rgb(255 255 255 / 0.1), transparent), var(--dark);
+}
+
+/* ───────── Hero: chip in rotazione e mockup inclinabile ───────── */
+.lp-chip {
+  position: relative;
+  overflow: hidden;
+}
+.lp-chip-timer {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #6ee7c8;
+  transform-origin: left;
+  animation: lp-timer 3.2s linear both;
+}
+@keyframes lp-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+.lp-chip-more {
+  color: var(--accent);
+  padding: 0 12px 0 14px;
+}
+.lp-chip-more svg {
+  color: var(--accent);
+  width: 14px;
+  height: 14px;
+}
+.lp-tilt-wrap {
+  perspective: 1600px;
+}
+.lp-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.lp-tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  background: radial-gradient(60% 60% at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.22), transparent 70%);
+  mix-blend-mode: soft-light;
+}
+.lp-mock {
+  transition: box-shadow 0.6s var(--ease);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 30px 80px -30px rgb(0 0 0 / 0.35),
+    0 60px 140px -50px color-mix(in srgb, var(--sx, var(--accent)) 55%, transparent);
+}
+
+/* ───────── Sezione "cambia forma" ───────── */
+.lp-morph {
+  position: relative;
+  background: #0d0d0f;
+  color: #fff;
+  --sx: var(--accent);
+}
+.lp-morph-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.lp-morph-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 60% 50%, #000, transparent);
+}
+.lp-morph-glow {
+  position: absolute;
+  right: -10%;
+  top: 15%;
+  width: 70vw;
+  height: 70vh;
+  border-radius: 50%;
+  background: var(--sx);
+  opacity: 0.32;
+  filter: blur(120px);
+  transition: background-color 0.7s var(--ease);
+  pointer-events: none;
+}
+.lp-morph .lp-mock {
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 40px 120px -30px rgb(0 0 0 / 0.8),
+    0 40px 160px -40px color-mix(in srgb, var(--sx) 70%, transparent);
+}
+.lp-morph-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: rgb(255 255 255 / 0.38);
+  text-align: left;
+  transition: color 0.35s var(--ease), background-color 0.35s var(--ease);
+}
+.lp-morph-item:hover {
+  color: rgb(255 255 255 / 0.75);
+}
+.lp-morph-item.is-on {
+  color: #fff;
+  background: rgb(255 255 255 / 0.06);
+}
+.lp-morph-item:focus-visible {
+  outline: 2px solid #6ee7c8;
+  outline-offset: 2px;
+}
+.lp-morph-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.06);
+  transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.lp-morph-item.is-on .lp-morph-ico {
+  background: var(--sx);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25), 0 8px 24px -6px var(--sx);
+}
+.lp-morph-bar {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: -14px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+.lp-morph-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--sx);
+  transform-origin: left;
+  transition: background-color 0.5s var(--ease);
+}
+@media (max-width: 767px) {
+  .lp-morph-stage > div {
+    padding-top: 72px;
+  }
+}
+
+/* ───────── Esploratore settori ───────── */
+.lp-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(9 9 11 / 0.08), 0 1px 2px rgb(0 0 0 / 0.05);
+  transition: box-shadow 0.18s var(--ease);
+}
+.lp-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px rgb(var(--accent-glow) / 0.12);
+}
+.lp-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  font-size: 15px;
+  outline: none;
+}
+.lp-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.lp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+.lp-tab:hover {
+  color: var(--ink);
+  background: rgb(9 9 11 / 0.05);
+}
+.lp-tab[aria-pressed='true'] {
+  color: #fff;
+  background: #272727;
+  box-shadow: inset 0 -2px 0 #080808, inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+.lp-tab:focus-visible,
+.lp-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lp-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+}
+.lp-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--sx) 14%, transparent), transparent 70%),
+    #f7f7f8;
+  box-shadow: inset 0 -2px 0 #e7e7e7, inset 0 1px 0 #fff, 0 1px 2px rgb(0 0 0 / 0.07);
+  transition: box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.lp-tile:hover {
+  box-shadow: inset 0 -2px 0 #e7e7e7, inset 0 1px 0 #fff, 0 0 0 1px color-mix(in srgb, var(--sx) 30%, transparent),
+    0 8px 20px -10px color-mix(in srgb, var(--sx) 60%, transparent);
+}
+.lp-tile[aria-checked='true'] {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--sx), 0 10px 24px -12px var(--sx);
+}
+.lp-tile-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--sx);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lp-marquee-track,
   .lp-hpill i,
   .lp-glow,
   .lp-travel,
   .lp-cursor,
-  .lp-pulse::after {
+  .lp-pulse::after,
+  .lp-chip-timer,
+  .lp-swap {
     animation: none !important;
+  }
+  .lp-morph-glow,
+  .lp-mock {
+    transition: none;
   }
   .lp-fill .line {
     background-position: 0% 0;

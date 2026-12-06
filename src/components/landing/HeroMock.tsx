@@ -32,12 +32,12 @@ export function HeroMock({ sector }: { sector: SectorConfig }) {
   const suggested = cfg.menu[Math.min(3, cfg.menu.length - 1)];
 
   return (
-    <div className="lp-mock">
+    <div className="lp-mock" style={{ '--sx': sector.accent } as React.CSSProperties}>
       <div className="lp-mock-bar" aria-hidden>
         <i />
         <i />
         <i />
-        <span className="lp-mock-url">gestionale.app/{sector.id}/dashboard</span>
+        <span className="lp-mock-url">gestionale.app/{sector.id}</span>
       </div>
       <div key={sector.id} className="lp-swap grid md:grid-cols-[210px_minmax(0,1fr)]">
         {/* Sidebar */}
@@ -54,10 +54,10 @@ export function HeroMock({ sector }: { sector: SectorConfig }) {
                   key={m.id}
                   className={cn(
                     'flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[12.5px]',
-                    i === 0 ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgb(255_255_255/.08)]' : 'text-white/60',
+                    i === 0 ? 'bg-[var(--sx)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/.15),inset_0_-2px_0_rgb(0_0_0/.25)]' : 'text-white/60',
                   )}
                 >
-                  <Icon className={cn('h-3.5 w-3.5', i === 0 ? 'text-[#6ee7c8]' : 'text-white/40')} aria-hidden />
+                  <Icon className={cn('h-3.5 w-3.5', i === 0 ? 'text-white' : 'text-white/40')} aria-hidden />
                   <span className="truncate">{m.label}</span>
                 </li>
               );
@@ -69,7 +69,7 @@ export function HeroMock({ sector }: { sector: SectorConfig }) {
         <div className="min-w-0 bg-[#fafafa] p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#0f6b5c] text-white shadow-[inset_0_-2px_0_rgb(0_0_0/.2)]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--sx)] text-white shadow-[inset_0_-2px_0_rgb(0_0_0/.2)] transition-colors duration-500">
                 <SectorIcon className="h-4 w-4" aria-hidden />
               </span>
               <div className="min-w-0">
@@ -103,7 +103,7 @@ export function HeroMock({ sector }: { sector: SectorConfig }) {
               <ul className="grid gap-1.5">
                 {listRows.map((r) => (
                   <li key={r.id} className="flex items-center gap-2 text-[12px] text-[#3f3f46]">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0f6b5c]" aria-hidden />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sx)]" aria-hidden />
                     <span className="truncate">{recordTitle(listEnt, r)}</span>
                   </li>
                 ))}
@@ -119,7 +119,7 @@ export function HeroMock({ sector }: { sector: SectorConfig }) {
                     <span
                       className={cn(
                         'relative h-[14px] w-[24px] shrink-0 rounded-full transition-colors',
-                        a.enabled ? 'bg-[#0f6b5c]' : 'bg-[#d4d4d8]',
+                        a.enabled ? 'bg-[var(--sx)]' : 'bg-[#d4d4d8]',
                       )}
                       aria-hidden
                     >
