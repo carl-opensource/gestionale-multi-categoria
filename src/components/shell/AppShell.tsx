@@ -5,6 +5,7 @@
  */
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { sectorIcon } from '@/components/landing/sector-icons';
 import { useEffect, useState } from 'react';
 import { LogOut, Menu, X, Building2 } from 'lucide-react';
 import { useApp, useConfig, useRole } from '@/core/tenant/store';
@@ -67,10 +68,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
 
   const tenants = user.tenantIds.map((id) => storage.getTenant(id)).filter(Boolean);
+  const SectorIcon = getIcon(sectorIcon(cfg.sector.id));
   const ownRole = tenant.members.find((m) => m.userId === user.id)?.role ?? 'admin';
 
   const nav = (
     <nav className="flex h-full flex-col gap-6 overflow-y-auto px-3 py-4" aria-label="Menu principale">
+      {tenants.length > 1 && (
+        <Link
+          href="/app/aziende"
+          aria-current={pathname?.includes('/app/aziende') ? 'page' : undefined}
+          className={cn(
+            'flex items-center gap-3 rounded-md border border-white/10 px-3 py-2 text-sm transition-colors',
+            pathname?.includes('/app/aziende') ? 'bg-white/15 font-medium text-white' : 'text-white/75 hover:bg-white/10 hover:text-white',
+          )}
+        >
+          <Building2 className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="flex-1 truncate">Tutte le aziende</span>
+          <span className="rounded-full bg-white/10 px-1.5 text-xs">{tenants.length}</span>
+        </Link>
+      )}
       <ul className="grid gap-0.5">
         {cfg.menu.map((m) => {
           const Icon = getIcon(m.icon);
@@ -152,8 +168,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Apri menu">
             <Menu />
           </Button>
-          <span className="hidden text-sm text-muted-foreground sm:inline">
-            {cfg.sector.emoji} {cfg.sector.name}
+          <span className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:inline-flex">
+            <SectorIcon className="h-4 w-4" aria-hidden /> {cfg.sector.name}
           </span>
           <div className="ml-auto flex items-center gap-1.5">
             {tenants.length > 1 && (

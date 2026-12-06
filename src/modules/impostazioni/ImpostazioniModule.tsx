@@ -171,7 +171,7 @@ export default function ImpostazioniModule({ cfg }: ModuleProps) {
                     : 'Nessun dato specifico da rimuovere.'}
                 </li>
                 <li>Personalizzazioni di menu, campi e dashboard tornano al default del nuovo settore.</li>
-                <li>Un file di backup JSON viene scaricato automaticamente.</li>
+                <li>Un file di backup con tutti i dati viene scaricato automaticamente.</li>
               </ul>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={loadDemo} onChange={(e) => setLoadDemo(e.target.checked)} /> Carica anche i dati di esempio del nuovo settore

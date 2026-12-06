@@ -1,4 +1,4 @@
-import { Check, FileText, Scissors, Utensils, HardHat, Sparkles, Braces, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Download, FileText, Scissors, Utensils, HardHat, Sparkles, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 function Tag({ icon: Icon, children, dark }: { icon: typeof Check; children: React.ReactNode; dark?: boolean }) {
@@ -168,28 +168,35 @@ export function Bento() {
         <p className="lp-cell-copy">Modelli già pronti per il tuo settore, esportabili in PDF ed Excel.</p>
       </article>
 
-      {/* JSON */}
+      {/* Impostazioni su un'altra sede */}
       <article className="lp-sheen-dark lp-cell" style={{ gridColumn: 'span 3' }}>
-        <Tag icon={Braces} dark>
-          Open SectorConfig
+        <Tag icon={Copy} dark>
+          Più sedi
         </Tag>
         <div className="lp-mini">
-          <pre className="lp-panel w-full overflow-hidden p-4 font-mono text-[12px] leading-[1.7] text-white/70">
-            <span className="text-white/40">{'{'}</span>
-            {'\n  '}
-            <span className="text-[#6ee7c8]">&quot;sectorId&quot;</span>: <span className="text-[#f2c94c]">&quot;veterinari&quot;</span>,{'\n  '}
-            <span className="text-[#6ee7c8]">&quot;menuOrder&quot;</span>: [<span className="text-[#f2c94c]">&quot;agenda&quot;</span>,{' '}
-            <span className="text-[#f2c94c]">&quot;animali&quot;</span>],{'\n  '}
-            <span className="text-[#6ee7c8]">&quot;automations&quot;</span>: {'{ '}
-            <span className="text-[#f2c94c]">&quot;richiamo-vaccino&quot;</span>: <span className="text-white">true</span>
-            {' }'}
-            {'\n'}
-            <span className="text-white/40">{'}'}</span>
-            <span className="lp-cursor" aria-hidden />
-          </pre>
+          <div className="grid w-full items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            <div className="lp-panel p-3.5 text-[12.5px]">
+              <p className="text-white/50">Sede di Parma</p>
+              <p className="mt-0.5 font-medium text-white">Trattoria da Mario</p>
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#09090b]">
+                <Download className="h-3 w-3" aria-hidden /> Salva impostazioni
+              </span>
+            </div>
+            <div className="lp-panel flex items-center gap-2 justify-self-center px-3 py-2 text-[11.5px] text-white/80">
+              <FileText className="h-4 w-4 text-[#6ee7c8]" aria-hidden />
+              impostazioni
+            </div>
+            <div className="lp-panel p-3.5 text-[12.5px]">
+              <p className="text-white/50">Sede di Reggio</p>
+              <p className="mt-0.5 font-medium text-white">Trattoria da Mario 2</p>
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0f6b5c] px-2.5 py-1 text-[11px] font-medium text-white">
+                <Check className="h-3 w-3" aria-hidden /> Impostazioni caricate
+              </span>
+            </div>
+          </div>
         </div>
-        <h3>La tua configurazione è tua</h3>
-        <p className="lp-cell-copy">Esportala in JSON, modificala, reimportala o tornala ai valori del settore. Nessun dato dei clienti nel file.</p>
+        <h3>Apri una nuova sede in un minuto</h3>
+        <p className="lp-cell-copy">Salvi le impostazioni in un file e le carichi sull&apos;altra sede: stessi menu, campi e automazioni. I clienti restano dove sono.</p>
       </article>
 
       {/* Ruoli */}

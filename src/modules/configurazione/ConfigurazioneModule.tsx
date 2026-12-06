@@ -2,10 +2,11 @@
 /**
  * "La mia configurazione" — Open SectorConfig.
  * Feature flag dei moduli, ordine menu, campi personalizzati, automazioni,
- * export/import JSON validato e reset al default di settore.
+ * salvataggio/caricamento delle impostazioni su file (validato) e ripristino del settore.
+ * Nessun termine tecnico nell'interfaccia: il formato è documentato solo nel README.
  */
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Download, FileUp, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Download, FileUp, Plus, RotateCcw, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ModuleProps } from '@/core/modules/registry';
 import type { FieldDef, FieldType } from '@/core/types';
@@ -88,9 +89,9 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
 
   // ── Import / export
   function doExport() {
-    downloadFile(JSON.stringify(exported, null, 2), `${slugify(cfg.sector.id + '-' + tenant.profile.name)}.gmc.json`);
+    downloadFile(JSON.stringify(exported, null, 2), `impostazioni-${slugify(tenant.profile.name)}.gmc.json`);
     track('action.run', 'config.export');
-    toast.success('Configurazione esportata');
+    toast.success('Impostazioni salvate nella cartella Download');
   }
   async function onImportFile(file?: File) {
     if (!file) return;
@@ -98,7 +99,7 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
       const json = JSON.parse(await file.text());
       setImp(importConfig(json, cfg));
     } catch {
-      setImp({ ok: false, errors: ['Il file non è un JSON valido.'], warnings: [] });
+      setImp({ ok: false, errors: ['Questo file non contiene impostazioni del gestionale.'], warnings: [] });
     } finally {
       if (fileRef.current) fileRef.current.value = '';
     }
@@ -109,19 +110,19 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
       <PageHeader
         icon={<SlidersHorizontal />}
         title="La mia configurazione"
-        description="La configurazione è tua: personalizzala, esportala, importala o condividila. Non contiene mai i dati dei clienti."
+        description="Scegli quali moduli usare, aggiungi campi e accendi le automazioni. Puoi anche copiare queste impostazioni su un'altra sede."
         actions={
           <>
             <Button variant="outline" onClick={doExport}>
-              <Download /> Esporta
+              <Download /> Salva impostazioni
             </Button>
             {allowed && (
               <>
                 <Button variant="outline" onClick={() => fileRef.current?.click()}>
-                  <FileUp /> Importa
+                  <FileUp /> Carica impostazioni
                 </Button>
                 <Button variant="ghost" onClick={() => setResetOpen(true)}>
-                  <RotateCcw /> Reset al default
+                  <RotateCcw /> Ripristina
                 </Button>
               </>
             )}
@@ -129,14 +130,14 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
           </>
         }
       />
-      {!allowed && <p className="mb-4 rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">Solo un amministratore può modificare la configurazione. Puoi comunque esportarla.</p>}
+      {!allowed && <p className="mb-4 rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">Solo un amministratore può modificare la configurazione. Puoi comunque salvarla su file.</p>}
 
       <Tabs defaultValue="moduli">
         <TabsList className="flex-wrap">
           <TabsTrigger value="moduli">Moduli e menu</TabsTrigger>
           <TabsTrigger value="campi">Campi personalizzati</TabsTrigger>
           <TabsTrigger value="automazioni">Automazioni</TabsTrigger>
-          <TabsTrigger value="json">File JSON</TabsTrigger>
+          <TabsTrigger value="copia">Copia su un'altra sede</TabsTrigger>
         </TabsList>
 
         <TabsContent value="moduli">
@@ -292,20 +293,51 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
           </Card>
         </TabsContent>
 
-        <TabsContent value="json">
+        <TabsContent value="copia">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Anteprima del file esportato</CardTitle>
+              <CardTitle className="text-base">Usa le stesse impostazioni su un&apos;altra sede</CardTitle>
               <CardDescription>
-                Formato <code>gmc-sector-config</code> versione 1. Lo schema è documentato nel README e pubblicato come JSON Schema in{' '}
-                <a className="text-primary underline-offset-4 hover:underline" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/schema/sector-config.schema.json`} target="_blank" rel="noreferrer">
-                  sector-config.schema.json
-                </a>
-                .
+                Hai un secondo locale o vuoi passare le tue impostazioni a un collega? Salvale in un file e caricale nell&apos;altra azienda.
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <pre className="max-h-[480px] overflow-auto rounded-md bg-[hsl(216_28%_15%)] p-4 text-xs leading-relaxed text-white/90">{JSON.stringify(exported, null, 2)}</pre>
+            <CardContent className="grid gap-6">
+              <ol className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Download, t: 'Salva', d: 'Premi «Salva impostazioni»: il file finisce nella cartella Download.' },
+                  { icon: Copy, t: 'Sposta', d: 'Invia il file via email o copialo su una chiavetta.' },
+                  { icon: FileUp, t: 'Carica', d: 'Nell’altra azienda premi «Carica impostazioni» e conferma.' },
+                ].map((st, i) => (
+                  <li key={st.t} className="rounded-lg border bg-muted/40 p-4">
+                    <span className="flex items-center gap-2 font-medium">
+                      <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-xs text-primary-foreground">{i + 1}</span>
+                      {st.t}
+                    </span>
+                    <p className="mt-2 text-sm text-muted-foreground">{st.d}</p>
+                  </li>
+                ))}
+              </ol>
+              <div>
+                <p className="mb-2 text-sm font-medium">Cosa contiene il file</p>
+                <ul className="grid gap-2 text-sm sm:grid-cols-3">
+                  <li className="rounded-md border px-3 py-2">
+                    <span className="font-display text-xl font-semibold">{cfg.menu.length}</span> moduli attivi, nell&apos;ordine del tuo menu
+                  </li>
+                  <li className="rounded-md border px-3 py-2">
+                    <span className="font-display text-xl font-semibold">{Object.values(ov.customFields ?? {}).reduce((n, f) => n + f.length, 0)}</span> campi aggiunti da te
+                  </li>
+                  <li className="rounded-md border px-3 py-2">
+                    <span className="font-display text-xl font-semibold">{cfg.automations.filter((a) => a.enabled).length}</span> automazioni accese
+                  </li>
+                </ul>
+              </div>
+              <p className="flex items-start gap-2 rounded-md bg-primary/5 px-3 py-2.5 text-sm text-foreground">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                Il file contiene solo le impostazioni: nessun cliente, appuntamento o documento.
+              </p>
+              <Button variant="outline" className="w-fit" onClick={doExport}>
+                <Download /> Salva impostazioni
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
@@ -314,15 +346,18 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
       <Dialog open={!!imp} onOpenChange={(o) => !o && setImp(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{imp?.ok ? 'Importa configurazione' : 'File non valido'}</DialogTitle>
-            <DialogDescription>{imp?.ok ? imp.config?.name ?? 'Controlla le modifiche prima di applicarle.' : 'Correggi questi problemi e riprova.'}</DialogDescription>
+            <DialogTitle>{imp?.ok ? 'Carica impostazioni' : 'File non valido'}</DialogTitle>
+            <DialogDescription>{imp?.ok ? imp.config?.name ?? 'Controlla le modifiche prima di applicarle.' : 'Il file non è stato salvato da questo gestionale oppure è stato modificato. Prova a salvarlo di nuovo dall’azienda di partenza.'}</DialogDescription>
           </DialogHeader>
           {imp && !imp.ok && (
-            <ul className="list-disc pl-5 text-sm text-destructive">
-              {imp.errors.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
+            <details className="text-sm text-muted-foreground">
+              <summary className="cursor-pointer">Dettagli</summary>
+              <ul className="mt-2 list-disc pl-5">
+                {imp.errors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </details>
           )}
           {imp?.ok && (
             <div className="grid gap-3 text-sm">
@@ -355,11 +390,11 @@ export default function ConfigurazioneModule({ cfg }: ModuleProps) {
                 onClick={() => {
                   setOverrides(imp.overrides!);
                   track('action.run', 'config.import');
-                  toast.success('Configurazione importata');
+                  toast.success('Impostazioni caricate');
                   setImp(null);
                 }}
               >
-                Applica configurazione
+                Applica impostazioni
               </Button>
             )}
           </DialogFooter>

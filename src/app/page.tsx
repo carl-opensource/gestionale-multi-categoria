@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, Check, Github, Lock, Plus, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check, Lock, Plus, Sparkles } from 'lucide-react';
 import { SECTORS } from '@/config/sectors';
 import { SECTOR_FAMILIES, type SectorConfig, type SectorFamily } from '@/core/types';
 import { resolveConfig } from '@/core/config/resolve';
@@ -14,9 +14,9 @@ import { HeroMock } from '@/components/landing/HeroMock';
 import { Bento } from '@/components/landing/Bento';
 import { sectorIcon } from '@/components/landing/sector-icons';
 import { useLandingMotion } from '@/components/landing/useLandingMotion';
+import { loginDemoAdmin } from '@/core/demo/admin';
 import '@/components/landing/landing.css';
 
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const REPO = 'https://github.com/carl-opensource/gestionale-multi-categoria';
 
 /** Conteggi reali, calcolati dalle configurazioni incluse. */
@@ -55,8 +55,8 @@ const FAQ = [
     a: 'Osserva come usi il gestionale e propone modifiche: spostare in alto un modulo, attivare un promemoria, mostrare un campo che compili sempre. Nulla cambia senza il tuo clic, e ogni modifica finisce in un registro che puoi annullare.',
   },
   {
-    q: 'Posso portare la configurazione su un’altra azienda?',
-    a: 'Sì. Esporti la configurazione in un file JSON con schema pubblico, la modifichi e la reimporti dove vuoi. Il file contiene solo la struttura: nessun dato dei tuoi clienti.',
+    q: 'Ho due sedi: devo rifare tutto due volte?',
+    a: 'No. Premi «Salva impostazioni», sposti il file sull’altra sede e premi «Carica impostazioni». Passano menu, campi e automazioni; i dati dei clienti restano dove sono.',
   },
   {
     q: 'Quante persone possono usarlo?',
@@ -110,6 +110,18 @@ export default function Home() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const [demoLoading, setDemoLoading] = useState(false);
+  async function openDemo() {
+    setDemoLoading(true);
+    try {
+      await loginDemoAdmin();
+      router.push('/app/aziende');
+    } catch {
+      setDemoLoading(false);
+      router.push('/login');
+    }
+  }
 
   function start(sectorId?: string) {
     if (sectorId) sessionStorage.setItem('gmc:preselect', sectorId);
@@ -493,15 +505,14 @@ export default function Home() {
               </h2>
               <p className="lp-lead mt-5 max-w-[38ch]">Quello che conviene sapere prima di creare la tua azienda.</p>
               <div className="lp-sheen mt-8 max-w-sm p-5">
-                <p className="font-medium">Vuoi vedere come è fatto?</p>
-                <p className="mt-1 text-[14px] text-[#52525b]">Il codice è aperto, come lo schema della configurazione.</p>
+                <p className="font-medium">Vuoi vedere tutti i settori?</p>
+                <p className="mt-1 text-[14px] text-[#52525b]">
+                  Entra con l&apos;account dimostrativo: trovi 21 aziende di esempio già pronte, una per settore.
+                </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <a href={REPO} className="lp-btn lp-btn-light lp-btn-sm" target="_blank" rel="noreferrer">
-                    <Github className="h-4 w-4" aria-hidden /> Codice
-                  </a>
-                  <a href={`${BASE}/schema/sector-config.schema.json`} className="lp-btn lp-btn-light lp-btn-sm" target="_blank" rel="noreferrer">
-                    Schema JSON
-                  </a>
+                  <button type="button" className="lp-btn lp-btn-dark lp-btn-sm" onClick={openDemo} disabled={demoLoading}>
+                    {demoLoading ? 'Preparo le aziende…' : 'Apri la demo completa'}
+                  </button>
                 </div>
               </div>
             </div>
@@ -562,9 +573,6 @@ export default function Home() {
             </Link>
             <a className="hover:text-[#09090b]" href={REPO} target="_blank" rel="noreferrer">
               GitHub
-            </a>
-            <a className="hover:text-[#09090b]" href={`${BASE}/schema/sector-config.schema.json`} target="_blank" rel="noreferrer">
-              Schema configurazione
             </a>
           </nav>
         </div>

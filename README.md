@@ -8,6 +8,16 @@ Gestionale SaaS multi-tenant che si **configura da solo in base al settore** sce
 
 > Demo statica: tutti i dati restano nel browser (localStorage). Nessun dato viene inviato a server. L'autenticazione è simulata e non è adatta alla produzione.
 
+### Account amministratore demo
+
+Per vedere l'anteprima di tutti i settori senza fare 21 onboarding:
+
+| Email | Password |
+|---|---|
+| `admin@gestionale.demo` | `admin1234` |
+
+Dalla pagina **Accedi** (o dal pulsante «Apri la demo completa» nella home) l'account viene creato nel browser al primo accesso, con **21 aziende di esempio, una per settore**, già popolate con dati demo. La pagina **Tutte le aziende** (`/app/aziende`) le elenca e apre quella scelta; il selettore in alto permette di passare da una all'altra. Codice: `src/core/demo/admin.ts`.
+
 ## Indice
 
 1. [Cosa fa](#cosa-fa)
@@ -60,7 +70,7 @@ Per aggiungere una regola basta un oggetto in `ADAPTIVE_RULES`; per una nuova me
 
 ### B) Configurazione portabile (Open SectorConfig)
 
-Pagina **«La mia configurazione»**: feature flag dei moduli, ordine e nomi del menu, campi personalizzati, automazioni on/off, anteprima del file, **Esporta / Importa / Reset al default di settore**. L'import è validato con Zod, mostra un **diff** e gli avvisi (riferimenti sconosciuti vengono scartati, settore diverso segnalato) prima di applicare. Il file **non contiene mai dati di clienti o record**.
+Pagina **«La mia configurazione»**: feature flag dei moduli, ordine e nomi del menu, campi personalizzati, automazioni on/off, **Salva impostazioni / Carica impostazioni / Ripristina**. L'interfaccia non mostra codice né JSON: per l'utente è «copia le impostazioni su un'altra sede»; il formato tecnico è documentato solo qui sotto. L'import è validato con Zod, mostra un **diff** e gli avvisi (riferimenti sconosciuti vengono scartati, settore diverso segnalato) prima di applicare. Il file **non contiene mai dati di clienti o record**.
 
 ## Settori supportati
 
