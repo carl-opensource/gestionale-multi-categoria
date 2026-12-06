@@ -1,0 +1,135 @@
+// Schema relazionale di riferimento per la versione con backend persistente
+// (Prisma + PostgreSQL). NON usato dalla demo statica su GitHub Pages, che
+// salva lo stesso modello in localStorage (vedi src/core/tenant/model.ts).
+//
+// Isolamento multi-tenant: ogni tabella di dominio ha tenantId e tutte le query
+// passano dal repository del tenant (in produzione: Row Level Security su PostgreSQL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+}
+
+model Tenant {
+  id          String       @id @default(cuid())
+  name        String
+  sectorId    String       // id del file in src/config/sectors
+  brandColor  String       @default("#0F6B5C")
+  logoUrl     String?
+  vat         String?
+  fiscalCode  String?
+  address     String?
+  city        String?
+  email       String?
+  phone       String?
+  /// ConfigOverrides (JSON): menuOrder, disabledModules, customFields, dashboard, automations…
+  overrides   Json         @default("{}")
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  records     Record[]
+  events      UsageEvent[]
+  adaptations Adaptation[]
+  notifications Notification[]
+  counters    DocCounter[]
+}
+
+enum Role {
+  admin
+  operatore
+  visualizzatore
+}
+
+model Membership {
+  id       String @id @default(cuid())
+  tenantId String
+  userId   String
+  role     Role   @default(operatore)
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+}
+
+/// Record di business generico: lo schema dei campi è definito dalla SectorConfig.
+/// `entity` = key dell'entità (clienti, documenti, tavoli, cantieri…), `data` = valori dei campi.
+model Record {
+  id        String   @id @default(cuid())
+  tenantId  String
+  entity    String
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, entity])
+}
+
+/// Telemetria d'uso locale al tenant: alimenta il motore Adaptive Config.
+model UsageEvent {
+  id       BigInt   @id @default(autoincrement())
+  tenantId String
+  type     String   // module.open | record.create | record.update | record.delete | field.filled | action.run
+  target   String
+  meta     Json?
+  at       DateTime @default(now())
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, at])
+}
+
+enum AdaptationStatus {
+  pending
+  accepted
+  dismissed
+  reverted
+}
+
+model Adaptation {
+  id         String           @id @default(cuid())
+  key        String           // ruleId:binding — evita di riproporre lo stesso suggerimento
+  tenantId   String
+  ruleId     String
+  title      String
+  message    String
+  patch      Json
+  status     AdaptationStatus @default(pending)
+  before     Json?            // snapshot overrides per annullare
+  createdAt  DateTime         @default(now())
+  decidedAt  DateTime?
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key])
+}
+
+model Notification {
+  id       String   @id @default(cuid())
+  tenantId String
+  message  String
+  level    String
+  read     Boolean  @default(false)
+  source   String?
+  at       DateTime @default(now())
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model DocCounter {
+  tenantId String
+  key      String // PREFISSO-ANNO
+  value    Int    @default(0)
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, key])
+}

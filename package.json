@@ -1,0 +1,48 @@
+{
+  "name": "gestionale-multi-categoria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gestionale SaaS multi-tenant che si auto-configura in base al settore (21 settori), con configurazione adattiva e portabile.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx serve out",
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx --tsconfig tsconfig.json scripts/validate-sectors.ts",
+    "schema": "tsx --tsconfig tsconfig.json scripts/generate-schema.ts",
+    "prebuild": "npm run validate && npm run schema",
+    "test": "tsx --tsconfig tsconfig.json scripts/test-portable.ts"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.2",
+    "@radix-ui/react-slot": "^1.1.0",
+    "@radix-ui/react-switch": "^1.1.1",
+    "@radix-ui/react-tabs": "^1.1.1",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.1",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
+    "lucide-react": "^0.460.0",
+    "next": "14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.13.3",
+    "sonner": "^1.7.0",
+    "tailwind-merge": "^2.5.4",
+    "xlsx": "^0.18.5",
+    "zod": "^3.23.8",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "tailwindcss-animate": "^1.0.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.3",
+    "zod-to-json-schema": "^3.25.2"
+  }
+}

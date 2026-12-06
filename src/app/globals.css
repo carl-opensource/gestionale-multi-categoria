@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Token di design.
+ * Carta grigio-verde, inchiostro blu-notte, primario "verde ufficio".
+ * Il primario viene sostituito a runtime dal colore brand del tenant (--primary).
+ * Il giallo evidenziatore (--highlight) è riservato ai suggerimenti del motore adattivo.
+ */
+@layer base {
+  :root {
+    --background: 80 12% 96%;      /* #F6F7F4 carta */
+    --foreground: 216 28% 15%;     /* #1B2330 inchiostro */
+    --card: 0 0% 100%;
+    --card-foreground: 216 28% 15%;
+    --primary: 170 75% 24%;        /* #0F6B5C verde ufficio */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 90 10% 91%;
+    --secondary-foreground: 216 28% 15%;
+    --muted: 90 10% 92%;
+    --muted-foreground: 216 11% 40%;
+    --accent: 90 12% 90%;
+    --accent-foreground: 216 28% 15%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 90 9% 86%;           /* #DDE1DA */
+    --input: 90 9% 82%;
+    --ring: 170 75% 24%;
+    --highlight: 45 86% 62%;       /* #F2C94C evidenziatore */
+    --radius: 0.5rem;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Evidenziatore: segno distintivo dei suggerimenti adattivi */
+  .marker {
+    background: linear-gradient(transparent 55%, hsl(var(--highlight) / 0.65) 55%);
+    padding: 0 0.15em;
+  }
+  .note-highlight {
+    border-left: 4px solid hsl(var(--highlight));
+    background: hsl(var(--highlight) / 0.12);
+  }
+}
