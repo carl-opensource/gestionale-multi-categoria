@@ -46,7 +46,10 @@ export function Widget({ w, cfg, records }: { w: WidgetDef; cfg: ResolvedConfig;
     if (rows.length === 0) return <p className="py-8 text-center text-sm text-muted-foreground">Nessun dato da mostrare.</p>;
     if (w.type === 'list') {
       const list = sortRows(rows, w.sortBy).slice(0, w.limit ?? 5);
-      const extra = ent.fields.filter((f) => f.showInList && f.key !== ent.titleField).slice(0, 2);
+      // il campo di ordinamento (es. data del richiamo) è quello che dà senso all'elenco: va mostrato per primo
+      const sortKey = w.sortBy?.replace(/^-/, '');
+      const sortField = ent.fields.find((f) => f.key === sortKey && f.key !== ent.titleField);
+      const extra = [...(sortField ? [sortField] : []), ...ent.fields.filter((f) => f.showInList && f.key !== ent.titleField && f.key !== sortKey)].slice(0, 2);
       return (
         <ul className="divide-y">
           {list.map((r) => (
