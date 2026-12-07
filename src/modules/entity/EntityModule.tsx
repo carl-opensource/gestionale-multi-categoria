@@ -5,7 +5,7 @@
  * È il motivo per cui un nuovo settore richiede solo un file di config.
  */
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ModuleProps } from '@/core/modules/registry';
 import type { BusinessRecord } from '@/core/types';
@@ -14,6 +14,7 @@ import { can } from '@/core/permissions';
 import { sortRows } from '@/core/query';
 import { FieldValue, formatFieldText } from '@/components/entity/format';
 import { ConfirmDialog, RecordDialog } from '@/components/entity/record-dialog';
+import { ImportDialog } from '@/components/entity/ImportDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,7 @@ export default function EntityModule({ moduleId, cfg }: ModuleProps) {
   const [sort, setSort] = useState<string | undefined>(entity?.dateField ? `-${entity.dateField}` : undefined);
   const [editing, setEditing] = useState<BusinessRecord | null>(null);
   const [creating, setCreating] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [toDelete, setToDelete] = useState<BusinessRecord | null>(null);
 
   const columns = useMemo(() => {
@@ -70,9 +72,14 @@ export default function EntityModule({ moduleId, cfg }: ModuleProps) {
         description={entity.description ?? `${rows.length} ${rows.length === 1 ? entity.label.toLowerCase() : entity.labelPlural.toLowerCase()} in archivio`}
         actions={
           canCreate && (
-            <Button onClick={() => setCreating(true)}>
-              <Plus /> Nuovo {entity.label.toLowerCase()}
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => setImporting(true)}>
+                <Upload /> Importa
+              </Button>
+              <Button onClick={() => setCreating(true)}>
+                <Plus /> Nuovo {entity.label.toLowerCase()}
+              </Button>
+            </>
           )
         }
       />
@@ -154,6 +161,7 @@ export default function EntityModule({ moduleId, cfg }: ModuleProps) {
       )}
 
       <RecordDialog open={creating} onOpenChange={setCreating} entity={entity} cfg={cfg} />
+      {canCreate && <ImportDialog open={importing} onOpenChange={setImporting} entity={entity} cfg={cfg} />}
       <RecordDialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)} entity={entity} cfg={cfg} record={editing} readOnly={!canEdit} />
       <ConfirmDialog
         open={!!toDelete}

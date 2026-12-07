@@ -17,9 +17,10 @@ import { loginDemoAdmin } from '@/core/demo/admin';
 import { MorphShowcase } from '@/components/landing/MorphShowcase';
 import { SectorExplorer } from '@/components/landing/SectorExplorer';
 import { useSpotlight, useTilt } from '@/components/landing/usePointerFx';
+import { SiteFooter } from '@/components/landing/SiteFooter';
+import { Pricing } from '@/components/landing/Pricing';
 import '@/components/landing/landing.css';
 
-const REPO = 'https://github.com/carl-opensource/gestionale-multi-categoria';
 
 /** Settori mostrati nell'hero (in rotazione automatica finché l'utente non sceglie). */
 const FEATURED = ['ristorazione', 'parrucchieri', 'dentisti', 'artigiani-edilizia', 'bar-caffetterie', 'autofficine', 'hotel-bb', 'commercialisti', 'fioristi', 'palestre'];
@@ -45,8 +46,20 @@ const STATS = (() => {
 
 const FAQ = [
   {
-    q: 'Quanto costa provarlo?',
-    a: 'Niente. Questa è una demo completa e gratuita: crei la tua azienda, scegli il settore e usi tutti i moduli, senza carta di credito.',
+    q: 'Quanto costa?',
+    a: 'Ci sono tre piani: Base a 39 €, Pro a 79 € e Studio a 129 € al mese, IVA esclusa. Con il pagamento annuale due mesi sono gratis. I primi 7 giorni sono gratuiti e non serve la carta.',
+  },
+  {
+    q: 'Perché il piano consigliato cambia in base al settore?',
+    a: 'Perché mestieri diversi usano funzioni diverse: un salone vive di appuntamenti e promemoria, uno studio dentistico ha più collaboratori. Il prezzo non dipende dal mestiere: puoi scegliere qualsiasi piano.',
+  },
+  {
+    q: 'Posso portare i clienti dal mio vecchio programma?',
+    a: 'Sì. Da ogni elenco premi «Importa» e carichi un file Excel o incolli le righe copiate dal foglio: le colonne vengono riconosciute da sole e i doppioni saltati.',
+  },
+  {
+    q: 'I miei clienti possono prenotare da soli?',
+    a: 'Sì. Attivi la pagina di prenotazione, condividi il link o stampi il QR code: il cliente sceglie servizio e orario e ti manda la richiesta su WhatsApp. La aggiungi in agenda con un tocco.',
   },
   {
     q: 'Dove finiscono i miei dati?',
@@ -174,6 +187,9 @@ export default function Home() {
           </a>
           <a className="lp-link" href="#settori">
             Settori
+          </a>
+          <a className="lp-link" href="#prezzi">
+            Prezzi
           </a>
           <a className="lp-link" href="#domande">
             Domande
@@ -480,6 +496,19 @@ export default function Home() {
           <SectorExplorer onStart={start} />
         </section>
 
+        {/* ───────── Prezzi ───────── */}
+        <section id="prezzi" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
+          <div className="mb-12 grid gap-5 lg:grid-cols-2 lg:items-end">
+            <h2 data-split className="lp-h2">
+              Un prezzo chiaro. <span className="lp-dim">Sette giorni per provarlo.</span>
+            </h2>
+            <p className="lp-lead max-w-[46ch] lg:justify-self-end">
+              Scegli il tuo settore: ti mostriamo il piano che usa di solito chi fa il tuo mestiere. Puoi sempre cambiarlo.
+            </p>
+          </div>
+          <Pricing onStart={start} initialSector={heroSector.id} />
+        </section>
+
         {/* ───────── FAQ ───────── */}
         <section id="domande" className="mx-auto max-w-[1180px] scroll-mt-28 px-5 py-20 sm:px-8 lg:py-28">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
@@ -543,30 +572,7 @@ export default function Home() {
       </main>
 
       {/* ───────── Footer ───────── */}
-      <footer className="overflow-hidden pt-14">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-6 px-5 sm:px-8">
-          <div className="flex items-center gap-2 font-display font-semibold tracking-tight">
-            <BrandMark className="h-6 w-6" /> Gestionale Multi-Categoria
-          </div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[#52525b]" aria-label="Piè di pagina">
-            <Link className="hover:text-[#09090b]" href="/login">
-              Accedi
-            </Link>
-            <Link className="hover:text-[#09090b]" href="/onboarding">
-              Crea la tua azienda
-            </Link>
-            <a className="hover:text-[#09090b]" href={REPO} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </nav>
-        </div>
-        <p className="mx-auto mt-6 max-w-[1180px] px-5 text-[13px] text-[#71717a] sm:px-8">
-          Progetto open source. Demo: i dati restano nel tuo browser.
-        </p>
-        <div className="lp-wordmark mt-10 select-none text-center" aria-hidden>
-          Multi-Categoria
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

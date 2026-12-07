@@ -50,6 +50,14 @@ Dalla pagina **Accedi** (o dal pulsante «Apri la demo completa» nella home) l'
 | Notifiche e automazioni (scadenze, scorte, record fermi, eventi) | `src/core/automations` |
 | Impostazioni azienda, branding, cambio settore con migrazione sicura e backup | `src/modules/impostazioni` |
 | Gestione generica di qualunque entità (elenco, ricerca, filtri stato, ordinamento, form) | `src/modules/entity` |
+| Importazione da Excel/CSV o incolla da foglio, con riconoscimento colonne e doppioni | `src/core/import`, `src/components/entity/ImportDialog.tsx` |
+| Prenotazioni online: pagina pubblica `/prenota/#d=…` (dati nel link), richieste via WhatsApp importate in agenda | `src/core/booking`, `src/modules/prenotazioni`, `src/app/prenota` |
+| Promemoria appuntamenti via WhatsApp/SMS dall'agenda | `src/components/booking/RemindersPanel.tsx` |
+| App installabile (manifest, service worker, offline) e invito ai dipendenti con QR | `public/manifest.webmanifest`, `public/sw.js`, `src/modules/app` |
+| Piani Base/Pro/Studio, piano consigliato per settore, prova gratuita di 7 giorni | `src/core/billing`, `src/modules/abbonamento` |
+| Pagine per settore (`/per/<settore>/`), sitemap, pagine legali | `src/app/per`, `src/app/sitemap.ts`, `src/app/termini` … |
+
+Pubblicazione su Google Play (Trusted Web Activity): vedi [docs/play-store.md](docs/play-store.md).
 
 ## I due differenziatori
 

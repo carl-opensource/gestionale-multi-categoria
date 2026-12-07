@@ -1,5 +1,6 @@
 'use client';
-/** Agenda settimanale: unisce tutte le sorgenti dichiarate in config (appuntamenti, prenotazioni, udienze…). */
+/** Agenda settimanale: unisce tutte le sorgenti dichiarate in config (appuntamenti, prenotazioni, udienze…).
+ * In alto, i promemoria da inviare ai clienti (oggi e domani) via WhatsApp/SMS. */
 import { useMemo, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { ModuleProps } from '@/core/modules/registry';
@@ -8,6 +9,7 @@ import { useApp, useRole } from '@/core/tenant/store';
 import { can } from '@/core/permissions';
 import { recordTitle } from '@/core/query';
 import { RecordDialog } from '@/components/entity/record-dialog';
+import { RemindersPanel } from '@/components/booking/RemindersPanel';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/states';
 import { cn, parseDate, startOfDay } from '@/lib/utils';
@@ -71,6 +73,7 @@ export default function AgendaModule({ cfg }: ModuleProps) {
           </>
         }
       />
+      {cfg.entities.appuntamenti && <RemindersPanel canUpdate={can(role, 'update')} />}
       <div className="mb-4 flex flex-wrap gap-3 text-xs text-muted-foreground">
         {sources.map((s, i) => (
           <span key={s.entity} className="flex items-center gap-1.5">

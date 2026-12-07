@@ -6,6 +6,7 @@ import { CORE_ENTITY_KEYS } from '@/core/config/core-entities';
 import type { BusinessRecord } from '@/core/types';
 import type { UserAccount } from '@/core/storage';
 import { uid } from '@/lib/utils';
+import { newBilling } from '@/core/billing/status';
 import type { CompanyProfile, TenantState } from './model';
 
 function seedRecords(sectorId: string): Record<string, BusinessRecord[]> {
@@ -54,6 +55,7 @@ export function createTenant(opts: { owner: UserAccount; profile: CompanyProfile
     ],
     adaptations: [],
     counters: countersFrom(records),
+    billing: newBilling(opts.sectorId),
   };
 }
 

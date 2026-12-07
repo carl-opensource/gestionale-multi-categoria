@@ -5,6 +5,7 @@
  */
 import type { BusinessRecord } from '@/core/types';
 import type { ConfigOverrides, PatchOp } from '@/core/config/overrides';
+import type { BillingCycle, PlanId } from '@/core/billing/plans';
 
 export type Role = 'admin' | 'operatore' | 'visualizzatore';
 
@@ -71,6 +72,48 @@ export interface CompanyProfile {
   phone?: string;
 }
 
+/** Abbonamento del tenant. Senza questo campo vale la prova gratuita calcolata da createdAt. */
+export interface BillingState {
+  plan: PlanId;
+  cycle: BillingCycle;
+  /** fine della prova gratuita (ms) */
+  trialEndsAt: number;
+  /** quando l'utente ha scelto il piano (il pagamento online non è ancora attivo) */
+  chosenAt?: number;
+}
+
+/** Servizio prenotabile dalla pagina pubblica di prenotazione. */
+export interface BookingService {
+  id: string;
+  name: string;
+  /** durata in minuti */
+  duration: number;
+  /** prezzo indicativo in euro (facoltativo) */
+  price?: number;
+}
+
+/** Orario di apertura di un giorno: 0 = domenica … 6 = sabato. Fasce "HH:MM-HH:MM". */
+export interface BookingDay {
+  day: number;
+  open: boolean;
+  slots: string[];
+}
+
+export interface BookingSettings {
+  enabled: boolean;
+  /** numero WhatsApp a cui arrivano le richieste (formato internazionale, solo cifre) */
+  whatsapp: string;
+  /** email alternativa per le richieste */
+  email?: string;
+  intro?: string;
+  services: BookingService[];
+  hours: BookingDay[];
+  /** minuti tra un orario proposto e il successivo */
+  step: number;
+  /** testo del promemoria; segnaposto {{nome}}, {{data}}, {{ora}}, {{azienda}}, {{servizio}} */
+  reminderText?: string;
+}
+
 export interface TenantState {
   id: string;
   version: 1;
@@ -86,6 +129,8 @@ export interface TenantState {
   adaptations: Adaptation[];
   /** contatori numerazione documenti per prefisso+anno */
   counters: Record<string, number>;
+  billing?: BillingState;
+  booking?: BookingSettings;
 }
 
 export const MAX_EVENTS = 5000;

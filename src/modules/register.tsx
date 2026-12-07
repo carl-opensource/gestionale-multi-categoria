@@ -20,3 +20,6 @@ registerModule({ id: 'utenti', description: 'Utenti e ruoli', component: lazy(()
 registerModule({ id: 'impostazioni', description: 'Dati azienda, branding, cambio settore', component: lazy(() => import('./impostazioni/ImpostazioniModule')) });
 registerModule({ id: 'configurazione', description: 'Open SectorConfig: esporta, importa, personalizza', component: lazy(() => import('./configurazione/ConfigurazioneModule')) });
 registerModule({ id: 'adattamenti', description: 'Adaptive Sector Config: suggerimenti e log', component: lazy(() => import('./adattamenti/AdattamentiModule')) });
+registerModule({ id: 'prenotazioni', description: 'Pagina pubblica di prenotazione e richieste dei clienti', component: lazy(() => import('./prenotazioni/PrenotazioniModule')) });
+registerModule({ id: 'app', description: 'Installa l’app e invitala ai dipendenti', component: lazy(() => import('./app/AppModule')) });
+registerModule({ id: 'abbonamento', description: 'Piano, prova gratuita e pagamento', component: lazy(() => import('./abbonamento/AbbonamentoModule')) });

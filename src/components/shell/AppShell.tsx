@@ -20,6 +20,11 @@ import { Loading } from '@/components/ui/states';
 import { getIcon } from '@/lib/icons';
 import { cn, hexToHslVar } from '@/lib/utils';
 import { Notifications } from './Notifications';
+import { InstallButton } from '@/components/pwa/InstallButton';
+import { billingOf, billingPhase, trialDaysLeft } from '@/core/billing/status';
+
+/** Stessa chiave letta da RequestImport (non importato qui per non appesantire lo shell). */
+const PENDING_REQUEST_KEY = 'gmc.pendingBookingRequest';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -35,8 +40,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
+    // Una richiesta di prenotazione (#r=…) aperta senza essere entrati non va persa nel passaggio dal login.
+    try {
+      if ((!user || !tenant) && /[#&]r=/.test(window.location.hash)) sessionStorage.setItem(PENDING_REQUEST_KEY, window.location.hash);
+    } catch {
+      /* sessionStorage non disponibile */
+    }
     if (!user) router.replace('/login');
     else if (!tenant) router.replace('/onboarding');
+    else {
+      let pending = false;
+      try {
+        pending = !!sessionStorage.getItem(PENDING_REQUEST_KEY);
+      } catch {
+        /* sessionStorage non disponibile */
+      }
+      if (pending && !window.location.pathname.includes('/app/prenotazioni')) router.replace('/app/prenotazioni');
+    }
   }, [ready, user, tenant, router]);
 
   const current = pathname.split('/').filter(Boolean)[1] ?? 'dashboard';
@@ -175,7 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {tenants.length > 1 && (
               <NativeSelect
                 aria-label="Cambia azienda"
-                className="h-8 w-40 text-xs"
+                className="hidden h-8 w-40 text-xs md:block"
                 value={tenant.id}
                 onChange={(e) => {
                   storage.saveSession({ userId: user.id, tenantId: e.target.value });
@@ -195,7 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NativeSelect
                 aria-label="Vedi l'app come"
                 title="Prova i permessi dei ruoli"
-                className="h-8 w-44 text-xs"
+                className="hidden h-8 w-44 text-xs md:block"
                 value={actingRole ?? 'admin'}
                 onChange={(e) => setActingRole(e.target.value === 'admin' ? null : (e.target.value as Role))}
               >
@@ -206,6 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ))}
               </NativeSelect>
             )}
+            <InstallButton />
             <Notifications cfg={cfg} />
             <Button
               variant="ghost"
@@ -222,6 +243,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         </header>
+        <TrialBanner current={current} />
         {role !== ownRole && (
           <div className="border-b bg-amber-50 px-4 py-2 text-center text-xs text-amber-900 lg:px-8">
             Stai vedendo l&apos;app come <strong>{ROLE_LABELS[role]}</strong>. Le azioni non consentite sono nascoste.
@@ -234,6 +256,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
         <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
       </div>
+    </div>
+  );
+}
+
+/** Fascia con i giorni di prova rimasti; diventa un avviso quando la prova è finita. */
+function TrialBanner({ current }: { current: string }) {
+  const tenant = useApp((s) => s.tenant);
+  if (!tenant || current === 'abbonamento') return null;
+  const b = billingOf(tenant);
+  const phase = billingPhase(b);
+  if (phase === 'attivo') return null;
+  const left = trialDaysLeft(b);
+  const ended = phase === 'prova-finita';
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b px-4 py-2 text-center text-xs lg:px-8',
+        ended ? 'bg-red-50 text-red-900' : 'bg-sky-50 text-sky-900',
+      )}
+      role={ended ? 'alert' : undefined}
+    >
+      <span>
+        {ended
+          ? 'La prova gratuita è finita. Scegli un piano per continuare.'
+          : `Prova gratuita: ${left === 1 ? 'ultimo giorno' : `ancora ${left} giorni`}. Nessuna carta richiesta.`}
+      </span>
+      <Link href="/app/abbonamento" className="font-medium underline underline-offset-2">
+        {ended ? 'Scegli il piano' : 'Vedi i piani'}
+      </Link>
     </div>
   );
 }

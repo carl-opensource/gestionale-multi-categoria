@@ -43,10 +43,13 @@ const CORE_MODULES: Record<string, { label: string; icon: IconName; locked?: boo
 };
 
 const SYSTEM_MODULES: ResolvedModule[] = [
+  { id: 'prenotazioni', label: 'Prenotazioni online', icon: 'CalendarPlus', kind: 'system', enabled: true, locked: true, defaultOn: true },
+  { id: 'app', label: 'App e dipendenti', icon: 'Smartphone', kind: 'system', enabled: true, locked: true, defaultOn: true },
   { id: 'adattamenti', label: 'Adattamenti', icon: 'Sparkles', kind: 'system', enabled: true, locked: true, defaultOn: true },
   { id: 'configurazione', label: 'La mia configurazione', icon: 'SlidersHorizontal', kind: 'system', enabled: true, locked: true, defaultOn: true },
   { id: 'utenti', label: 'Utenti e ruoli', icon: 'UserCog', kind: 'system', enabled: true, locked: true, defaultOn: true },
   { id: 'impostazioni', label: 'Impostazioni', icon: 'Settings', kind: 'system', enabled: true, locked: true, defaultOn: true },
+  { id: 'abbonamento', label: 'Abbonamento', icon: 'CreditCard', kind: 'system', enabled: true, locked: true, defaultOn: true },
 ];
 
 export const SYSTEM_MODULE_IDS = SYSTEM_MODULES.map((m) => m.id);
